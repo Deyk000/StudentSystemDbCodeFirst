@@ -17,10 +17,25 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Student>()
-            .HasMany(c => c.Courses)
-            .WithMany(s => s.Students);
-        
-            
+            .HasMany(s => s.Courses)
+            .WithMany(c => c.Students)
+            .UsingEntity(join => join.ToTable("StudentCourses"));
+
+        modelBuilder.Entity<Resource>()
+            .HasOne(r => r.Course)
+            .WithMany()
+            .HasForeignKey(r => r.CourseId);
+
+        modelBuilder.Entity<Homework>()
+            .HasOne(h => h.Student)
+            .WithMany(s => s.Homeworks)
+            .HasForeignKey(h => h.StudentId);
+
+        modelBuilder.Entity<Homework>()
+            .HasOne(h => h.Course)
+            .WithMany()
+            .HasForeignKey(h => h.CourseId);
+
     }
     
 }
